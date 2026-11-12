@@ -231,7 +231,7 @@ def structure(
                 fields['separation'] = _scale(
                     fields['separation'], scales['separation'], minimum=0
                 )
-                _validate_placement(relative, name, fields)
+                _fit_placement(relative, name, fields)
             if stronghold_fields is not None and 'stronghold' in structures:
                 structures['stronghold'].update(stronghold_fields)
             return json_content
@@ -255,12 +255,21 @@ def _scale(value: int, factor: float, minimum: int) -> int:
     return max(minimum, int(math.floor(value * factor + 0.5)))
 
 
-def _validate_placement(relative: Path, name: str, fields: ty.Dict) -> None:
-    if fields['separation'] >= fields['spacing']:
+def _fit_placement(relative: Path, name: str, fields: ty.Dict) -> None:
+    '''
+    Makes sure separation stays strictly below spacing.
+
+    The scaled pair is what a `random_spread` cell draws its offset from, and
+    that offset is `spacing - separation` wide, so equality leaves no room and
+    the set cannot place. Lowering separation keeps the scaled grid and only
+    widens the offset.
+    '''
+    if fields['spacing'] < 1:
         raise ValueError(
-            f'{relative}: {name} separation {fields["separation"]} must be less '
-            f'than spacing {fields["spacing"]}'
+            f'{relative}: {name} spacing {fields["spacing"]} must be at least 1'
         )
+    if fields['separation'] >= fields['spacing']:
+        fields['separation'] = fields['spacing'] - 1
 
 
 def _find_type(node: ty.Any, kind: str) -> ty.Optional[ty.Dict]:

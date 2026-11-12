@@ -41,7 +41,7 @@ DIMENSION_SETS = {
     ],
     'nether': [
         'nether_complexes',
-        # 'nether_fossils',         # spacing 2 / separation 1; scaling floors separation onto spacing.
+        # 'nether_fossils',         # spacing 2 / separation 1; scaling drops it to 1/0, one cell per chunk.
     ],
     'end': [
         'end_cities',
@@ -57,6 +57,9 @@ SPECIAL_FIELD_OVERRIDES = {
 
 # `ruined_portals` stays one set serving both dimensions; the structure
 # definitions filter by biome tag, so it is scaled with the overworld factors.
+# The outpost set carries no `exclusion_zone` here (1.18.2 checks the village
+# distance in code), so `tuning.EXCLUSION_ZONE_SCALED` has nothing to scale and
+# is left out.
 reference_file, process_single, process_multi = worldgen.structure(
     vanilla_dir=VANILLA_DIR,
     structure_dir=STRUCTURE_DIR,

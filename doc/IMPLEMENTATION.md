@@ -243,7 +243,7 @@ $$factor_{smoothed} = \frac{1}{(2r+1)^2}\sum_{dx,dz} factor_{spline}(x + 4dx,\ z
 | 下界 | `×1/2` | `×1/2` |
 | 末地 | `×1/3` | `×1/3` |
 
-- 缩放结果四舍五入，`spacing` 最小 `1`、`separation` 最小 `0`，写回前校验 `separation < spacing`。
+- 缩放结果四舍五入，`spacing` 最小 `1`、`separation` 最小 `0`；两者各自取整，小间距的集合可能缩成 `separation == spacing`，此时把 `separation` 压到 `spacing - 1`，因为 `random_spread` 在格内取的偏移宽度是 `spacing - separation`，相等即无值可取。
 - 只处理 `random_spread` 与 `concentric_rings`；其他分布类型报错，不静默跳过。
 - 该维度下全部原版集合都参与，不逐个挑选。
 
@@ -253,6 +253,7 @@ $$factor_{smoothed} = \frac{1}{(2r+1)^2}\sum_{dx,dz} factor_{spline}(x + 4dx,\ z
 | --- | --- | --- |
 | `buried_treasures` | `frequency` `0.03` | `0.01` |
 | `strongholds` | `distance` `10`、`spread` `6` | `distance` `32`、`spread` `3` |
+| `pillager_outposts` | `exclusion_zone.chunk_count` 按 `spacing` 系数缩放，`10` → `4` | `10`（1.19 起才有该字段） |
 | `ancient_cities` | `ancient_city` 的 `max_distance_from_center` 改 `96` | `116` |
 
 排除项：
@@ -261,7 +262,7 @@ $$factor_{smoothed} = \frac{1}{(2r+1)^2}\sum_{dx,dz} factor_{spline}(x + 4dx,\ z
 | --- | --- | --- |
 | `mineshafts` | `1/0`，`frequency` `0.004` | 密度由 `frequency` 决定，缩放 `spacing` 无意义 |
 | `ocean_monuments` | `32/5` | 按设计保持原版 |
-| `nether_fossils` | `2/1` | 缩放后 `separation` 会顶到 `spacing` |
+| `nether_fossils` | `2/1` | 缩放后 `spacing` 落到 `1`，等于每个区块都参与 |
 
 怪物房数量取浅层 `50`、深层 `20`，浅层高度上界压到 `128`。
 
@@ -269,19 +270,22 @@ $$factor_{smoothed} = \frac{1}{(2r+1)^2}\sum_{dx,dz} factor_{spline}(x + 4dx,\ z
 
 - 结构间距以该版本原版的 `spacing`、`separation` 为基准，不以当前文件里的现值作基准。
 - `ruined_portals` 在原版是单一集合，主世界与下界变体共用 `placement`，维度由各结构定义的群系标签过滤，因此按主世界系数缩放。
+- 前哨站的排除区是网格上的距离，原版 `10` 是按 32 格间距定的；不同步缩放的话，间距缩到 12 格后同一半径拒绝的候选比例约为原来七倍，前哨站会被村庄挤掉。因此 `chunk_count` 与 `spacing` 用同一系数缩放，不给终值，改 `DIMENSION_SCALES` 时随之变化；`0` 是不排除，作为下限。只缩放半径，`other_set` 沿用原版。
 - 怪物房的 `50`、`20` 与高度上界 `128` 属测试期参数，实机验证后可能调整；调整只改数值，不改本节其余规则。
 - 旧版的排除项按短名匹配（`mineshaft`、`monument`、`nether_fossil`），在版本补丁里列出；其余集合整表缩放。
 
 ### 版本差异
 
 - 1.18 前没有结构集合文件，结构表按维度分开，1.16.5 含主世界、下界与末地，改动需同步；要塞另在独立的 `stronghold` 段。
+- 1.18.2 的前哨站没有 `exclusion_zone`（与村庄的距离检查写死在结构代码里），排除区旋钮从 1.19 起生效；其余版本都以 1.19 的该文件为基线。
 - 埋藏宝藏的落点：1.18.2 在 `configured_structure_feature/buried_treasure.json` 的 `config.probability`，1.20 起在 `structure_set/buried_treasures.json` 的 `placement.frequency`。
 - 怪物房：1.16.5 与 1.17.1 在 `configured_feature/monster_room.json` 的 `decorator.config.count`，旧版无深层变种，1.17.1 的高度上界由 `range` 的 `below_top` 给出；1.18 起拆成 `placed_feature/monster_room.json` 与 `monster_room_deep.json`。
 
 ### 验收
 
 - 逐集合对照原版 `spacing`、`separation`，结果等于按系数缩放后再应用覆盖项的值。
-- 全部集合满足 `separation < spacing`。
+- 全部集合满足 `separation < spacing`，缩放后相等的集合其 `separation` 等于 `spacing - 1`。
+- 前哨站 `exclusion_zone.chunk_count` 等于原版按该维度 `spacing` 系数缩放后的值（主世界 `10` → `4`），`other_set` 仍为 `minecraft:villages`；1.18.2 无该字段。
 - 排除项逐字段等于原版。
 - 怪物房 `count` 为 `50` 与 `20`，浅层高度上界为 `128`，深层高度范围等于原版。
 - 远古城市 `max_distance_from_center` 为 `96`。

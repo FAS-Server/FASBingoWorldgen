@@ -17,6 +17,7 @@
 - 仅当补丁与目标文件同名时使用 `___`：文件名即目标文件名（`.` 写作 `___`），如 `pack___mcmeta.py`。
 - `reference_file` 的来源键：`COMMON` 指 `common/`，`MC_0` 指当前版本的静态文件，其他 `MC_*` 指已构建的旧版本产物；目标路径相对当前版本的构建根目录。
 - `dispatch.make(sources, patchers)` 生成三个入口：`sources` 是目标路径到 `common/` 相对路径的映射，`patchers` 是目标路径到处理函数的映射；未登记的目标报错。
+- `sources` 为空时 `reference_file` 返回 `None`，框架跳过该补丁：旋钮全在原版哨兵值时不产出与原版相同的拷贝，而是不产出。
 - 处理函数由工厂提供：`worldgen_26.terrain`、`worldgen_26.structure`、`worldgen_26.placed_feature`、`loot_table.make`、`mcmeta.make`。工厂会校验输入形态（如内联 `shifted_noise`、`random_spread`、`set_count`），形态不符即报错；形态不同时在 `patch_lib/` 增加该形态的处理，不放宽校验。
 - 可调参数集中在 `patch_lib/tuning.py`，取值即当前决策，不是默认值。版本补丁只写落点并引用它；目录名、集合清单与基线文件名属于落点，留在版本补丁里。
 - `1.0` / `True` 是「不缩放」哨兵；`XZ_SCALE_*` 的基准是原版 `0.25`。注释里的 `vanilla` 值只作对照。

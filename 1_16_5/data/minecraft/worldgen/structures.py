@@ -22,7 +22,7 @@ SETTINGS = {
 
 # Sets kept at their vanilla values: the mineshaft density comes from its own
 # frequency and its 1-chunk spacing, the monument is held by design, and scaling
-# the nether fossil would floor its separation onto its spacing.
+# the nether fossil would drop it to a one-chunk spacing.
 EXCLUDED = ('mineshaft', 'monument', 'nether_fossil')
 
 reference_file, process_single, process_multi = worldgen_legacy.structure(

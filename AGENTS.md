@@ -22,6 +22,7 @@
 | --- | --- |
 | `doc/DESIGN.md` | 为什么改、改到什么程度算够 |
 | `doc/IMPLEMENTATION.md` | 每项改动的目标值、约束与验收判据 |
+| `doc/PATCH_DESIGN.md` | 未定型的改动提案、试点取值与待验证项 |
 | `doc/PATCHING.md` | 补丁与数据怎么组织 |
 | `.github/skills/adapt-mc-version/SKILL.md` | 适配一个新版本的步骤 |
 

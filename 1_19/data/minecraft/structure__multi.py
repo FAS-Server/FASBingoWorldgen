@@ -49,7 +49,7 @@ DIMENSION_SETS = {
     ],
     'nether': [
         'nether_complexes',
-        # 'nether_fossils',         # spacing 2 / separation 1; scaling floors separation onto spacing.
+        # 'nether_fossils',         # spacing 2 / separation 1; scaling drops it to 1/0, one cell per chunk.
     ],
     'end': [
         'end_cities',
@@ -79,5 +79,6 @@ reference_file, process_single, process_multi = worldgen.structure(
     dimension_scales=tuning.DIMENSION_SCALES,
     special_field_overrides=tuning.SPECIAL_FIELD_OVERRIDES,
     structure_field_overrides=tuning.STRUCTURE_FIELD_OVERRIDES,
+    scaled_exclusion_zones=tuning.EXCLUSION_ZONE_SCALED,
     source_overrides=SOURCE_OVERRIDES,
 )

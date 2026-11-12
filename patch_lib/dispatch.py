@@ -36,13 +36,20 @@ def make(
     - (reference_file, process_single, process_multi). process_single covers the
       case where the framework collects a single source and therefore calls it
       instead of process_multi.
+
+    An empty `sources` table makes `reference_file` return None, which the
+    framework reads as "this patch applies to nothing". A patch whose knobs all
+    sit at their vanilla sentinel therefore leaves no file in the pack instead of
+    emitting a copy identical to vanilla.
     '''
     pack_root = Path()
 
     def reference_file(patch_path: Path, patch_version_config: ty.Dict[str, str]) \
-            -> ty.List[ty.Tuple[str, Path, Path]]:
+            -> ty.Optional[ty.List[ty.Tuple[str, Path, Path]]]:
         nonlocal pack_root
         pack_root = paths.package_root(patch_path)
+        if not sources:
+            return None
         return [
             ('COMMON', source, pack_root / target)
             for target, source in sources.items()

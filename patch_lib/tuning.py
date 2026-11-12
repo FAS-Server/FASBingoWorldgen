@@ -171,6 +171,22 @@ SPECIAL_FIELD_OVERRIDES = {
 #     'nether_fossils': {'spacing': 2, 'separation': 1},
 # })
 
+# Structure sets whose `exclusion_zone.chunk_count` follows the scaled grid,
+# named without a value: the radius is a distance in chunks, so it takes the
+# same `spacing` factor as the grid it guards and needs no value of its own.
+# Vanilla keeps pillager outposts 10 chunks away from villages, and the
+# overworld factor 3/8 turns that into 4, so a change to DIMENSION_SCALES
+# carries over by itself. Scaling the radius down is what keeps the zone from
+# swallowing the set: at the vanilla radius the denser village grid rejects
+# almost every candidate. A radius of 0 means no exclusion, so 0 is the floor.
+# Only the radius is scaled; `other_set` stays as vanilla.
+#
+# 1.18.2 has no exclusion zone (its village check is hardcoded), so a version
+# whose baseline predates 1.19 passes nothing.
+EXCLUSION_ZONE_SCALED = (
+    'pillager_outposts',
+)
+
 # Structure definitions whose own fields change, keyed by structure name.
 # Vanilla max_distance_from_center is 116.
 STRUCTURE_FIELD_OVERRIDES = {
@@ -186,6 +202,28 @@ STRUCTURE_FIELD_OVERRIDES = {
 PLACED_FEATURE_RULES = {
     'monster_room': {'count': 50, 'max_y': 128},
     'monster_room_deep': {'count': 20},
+}
+
+# Lava lake density for the 26.x trial, as the `rarity_filter` chance: one
+# placement attempt per `chance` chunks, so a smaller number is denser. Vanilla
+# is 200 for a surface lake and 9 for an underground one. Which placed features
+# receive these values stays in the version patch, because older versions are
+# not part of the trial.
+LAKE_LAVA_SURFACE_CHANCE = 100
+LAKE_LAVA_UNDERGROUND_CHANCE = 9
+
+# --- Carvers -----------------------------------------------------------------
+
+# `probability` is the chance per chunk that a carver places a start, so it sets
+# how many caves and canyons open up. Vanilla is 0.15 for `cave` and 0.01 for
+# `canyon`.
+#
+# `None` keeps the vanilla value: the target is dropped and a patch with no
+# remaining target leaves no file in the pack. A number equal to the vanilla one
+# is still emitted, so keep the sentinel until the value really changes.
+CARVER_PROBABILITY = {
+    'cave': None,
+    'canyon': None,
 }
 
 # --- Loot tables -------------------------------------------------------------
