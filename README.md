@@ -84,5 +84,5 @@ This is a limit of the version, not of the pack: before 1.19 a dimension carries
 
 ## Credits
 
-- Bingo game mode and the original tuning baseline: [Minecraft Bingo by lorgon111](https://www.youtube.com/watch?v=x-udqNYXBJw).
-- Factor-smoothing method to reduce terrain pillars from narrowed biomes: Hackerrouter(Minecraft Player ID).
+- Bingo game mode and the original tuning baseline: [Minecraft BINGO by lorgon111](https://www.youtube.com/watch?v=x-udqNYXBJw).
+- Factor-smoothing method to reduce terrain pillars from narrowed biomes: HackerRouter(Minecraft Player ID).
