@@ -20,12 +20,15 @@ The modules behind them:
 - `relief`: the offset, factor and jaggedness splines.
 - `smoothing`: the box average of `factor` over its neighbouring quarts.
 - `structure`: structure set spacing and separation.
-- `placed_feature`: the monster room count and height cap.
+- `placed_feature`: the monster room count and height cap, and the lava lake
+  rarity.
+- `carver`: the cave and canyon start probability.
 - `terrain`: the climate and relief patch of the plain layout.
 
 The pre-1.18 layout is different enough to live in `patch_lib/worldgen_legacy`.
 """
 
+from .carver import carver
 from .climate import nether_climate, noise_frequency, overworld_climate
 from .placed_feature import placed_feature
 from .relief import (
@@ -49,6 +52,7 @@ from .terrain import terrain
 
 __all__ = [
     'SMOOTHING_FOLDED',
+    'carver',
     'nether_climate',
     'noise_frequency',
     'overworld_climate',

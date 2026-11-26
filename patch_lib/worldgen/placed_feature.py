@@ -1,8 +1,9 @@
 """Placed features of the density-function generation.
 
-The monster room is a `placed_feature` here, split into a shallow and a deep
-variant; 1.16 and 1.17 nest a decorated feature inside `configured_feature`
-instead, which `patch_lib/worldgen_legacy` handles.
+Monster rooms and lava lakes are `placed_feature` files here. The monster room
+is split into a shallow and a deep variant; 1.16 and 1.17 nest a decorated
+feature inside `configured_feature` instead, which
+`patch_lib/worldgen_legacy` handles.
 """
 
 from pathlib import Path
@@ -30,9 +31,13 @@ def placed_feature(
     '''
     Builds the placed feature patch.
 
-    Each rule is keyed by placed feature name and maps to `count` and, when the
-    vertical range must be capped, to `max_y`. `count` is how many times a chunk
-    attempts the placement.
+    Each rule is keyed by placed feature name and maps to the fields to change:
+
+    - `count`: how many times a chunk attempts the placement.
+    - `max_y`: upper bound of the vertical range, as an absolute y.
+    - `chance`: the `rarity_filter` chance; smaller is denser.
+
+    A rule may set any combination of these; an unknown key raises.
     '''
     targets = {
         placed_feature_dir / f'{name}.json': fields
@@ -41,12 +46,22 @@ def placed_feature(
 
     def patch(relative: Path, json_content: ty.Dict) -> ty.Dict:
         fields = targets[relative]
-        _placement_entry(relative, json_content, 'minecraft:count')['count'] = fields['count']
+        unknown = set(fields) - {'count', 'max_y', 'chance'}
+        if unknown:
+            raise ValueError(f'{relative}: unknown rule keys {sorted(unknown)}')
+        if 'count' in fields:
+            _placement_entry(
+                relative, json_content, 'minecraft:count'
+            )['count'] = fields['count']
         if 'max_y' in fields:
             height = _placement_entry(
                 relative, json_content, 'minecraft:height_range'
             )['height']
             height['max_inclusive'] = {'absolute': fields['max_y']}
+        if 'chance' in fields:
+            _placement_entry(
+                relative, json_content, 'minecraft:rarity_filter'
+            )['chance'] = fields['chance']
         return json_content
 
     patchers: ty.Dict[Path, dispatch.Patcher] = {target: patch for target in targets}

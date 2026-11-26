@@ -19,15 +19,24 @@ def _scale(value: int, factor: float, minimum: int) -> int:
     return max(minimum, int(math.floor(value * factor + 0.5)))
 
 
-def _validate_placement(relative: Path, placement: ty.Dict) -> None:
+def _fit_placement(relative: Path, placement: ty.Dict) -> None:
+    '''
+    Makes sure separation stays strictly below spacing.
+
+    Spacing and separation are rounded independently, so a set whose vanilla
+    gap is small can land on separation == spacing once the grid is scaled. The
+    offset a `random_spread` cell draws is `spacing - separation` wide, so that
+    pair leaves no room left. Lowering separation keeps the scaled grid and only
+    widens the offset, which is the density the scaling asked for.
+    '''
     spacing = placement.get('spacing')
     separation = placement.get('separation')
     if spacing is None or separation is None:
         return
+    if spacing < 1:
+        raise ValueError(f'{relative}: spacing {spacing} must be at least 1')
     if separation >= spacing:
-        raise ValueError(
-            f'{relative}: separation {separation} must be less than spacing {spacing}'
-        )
+        placement['separation'] = spacing - 1
 
 
 def structure(
@@ -37,6 +46,7 @@ def structure(
         dimension_scales: ty.Mapping[str, ty.Mapping[str, float]],
         special_field_overrides: ty.Mapping[str, ty.Dict],
         structure_field_overrides: ty.Mapping[str, ty.Dict],
+        scaled_exclusion_zones: ty.Iterable[str] = (),
         structure_dir: Path = Path('data/minecraft/worldgen/structure'),
         structure_set_dir: Path = Path('data/minecraft/worldgen/structure_set'),
         source_overrides: ty.Mapping[Path, Path] = {},
@@ -49,6 +59,12 @@ def structure(
     the whole dimension instead of a hand-picked list of values. The override
     tables are keyed by plain name (`strongholds`, `ancient_city`) so a version
     patch only contributes the directories, which differ between versions.
+
+    scaled_exclusion_zones names the sets whose exclusion-zone radius follows
+    the grid: the count is a distance in chunks, so it is scaled by the same
+    `spacing` factor as the spacing and separation. Only a baseline that already
+    carries a zone can be scaled, because a set that predates the zone has no
+    `other_set` to keep; such a version leaves the table out.
     '''
     unknown_dimensions = set(dimension_sets) - set(dimension_scales)
     if unknown_dimensions:
@@ -67,6 +83,14 @@ def structure(
         structure_dir / f'{name}.json': fields
         for name, fields in structure_field_overrides.items()
     }
+    exclusion_zones = {
+        structure_set_dir / f'{name}.json' for name in scaled_exclusion_zones
+    }
+    unscaled = exclusion_zones - set(target_dimension)
+    if unscaled:
+        raise KeyError(
+            f'Exclusion zone set is not scaled by any dimension: {sorted(unscaled)}'
+        )
 
     def patch_structure(relative: Path, json_content: ty.Dict) -> ty.Dict:
         json_content.update(structure_fields[relative])
@@ -82,10 +106,20 @@ def structure(
             placement['separation'] = _scale(
                 placement['separation'], scales['separation'], minimum=0
             )
+            if relative in exclusion_zones:
+                zone = placement.get('exclusion_zone')
+                if zone is None:
+                    raise KeyError(
+                        f'{relative}: baseline has no exclusion_zone to scale'
+                    )
+                # A radius of 0 rejects nothing, so the floor stays at 0.
+                zone['chunk_count'] = _scale(
+                    zone['chunk_count'], scales['spacing'], minimum=0
+                )
         elif placement_type != 'minecraft:concentric_rings':
             raise ValueError(f'{relative}: unsupported placement type {placement_type}')
         placement.update(pinned_fields.get(relative, {}))
-        _validate_placement(relative, placement)
+        _fit_placement(relative, placement)
         return json_content
 
     targets = list(structure_fields) + list(target_dimension)
