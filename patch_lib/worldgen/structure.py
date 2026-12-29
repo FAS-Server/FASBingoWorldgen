@@ -3,7 +3,8 @@
 Placement lives in `worldgen/structure_set/`, one file per set, and a set is
 scaled by the factors of its dimension. `DIMENSION_SCALES` cannot express every
 field, so a version patch may pin final values per set, and a structure whose
-own fields change is patched in `worldgen/structure/`.
+own fields change is patched in `worldgen/structure/`. A structure whose
+`setups` list is reweighted is patched there as well.
 """
 
 from pathlib import Path
@@ -46,6 +47,7 @@ def structure(
         dimension_scales: ty.Mapping[str, ty.Mapping[str, float]],
         special_field_overrides: ty.Mapping[str, ty.Dict],
         structure_field_overrides: ty.Mapping[str, ty.Dict],
+        structure_setup_weights: ty.Mapping[str, ty.Mapping[str, float]],
         scaled_exclusion_zones: ty.Iterable[str] = (),
         structure_dir: Path = Path('data/minecraft/worldgen/structure'),
         structure_set_dir: Path = Path('data/minecraft/worldgen/structure_set'),
@@ -59,6 +61,11 @@ def structure(
     the whole dimension instead of a hand-picked list of values. The override
     tables are keyed by plain name (`strongholds`, `ancient_city`) so a version
     patch only contributes the directories, which differ between versions.
+
+    structure_setup_weights maps a structure name to placement -> weight and
+    rewrites the `weight` of each matching entry in its `setups` list. Every
+    placement named there must exist in the baseline; the rest of the setup
+    entry stays as the version ships it.
 
     scaled_exclusion_zones names the sets whose exclusion-zone radius follows
     the grid: the count is a distance in chunks, so it is scaled by the same
@@ -83,6 +90,10 @@ def structure(
         structure_dir / f'{name}.json': fields
         for name, fields in structure_field_overrides.items()
     }
+    setup_weights = {
+        structure_dir / f'{name}.json': weights
+        for name, weights in structure_setup_weights.items()
+    }
     exclusion_zones = {
         structure_set_dir / f'{name}.json' for name in scaled_exclusion_zones
     }
@@ -93,7 +104,20 @@ def structure(
         )
 
     def patch_structure(relative: Path, json_content: ty.Dict) -> ty.Dict:
-        json_content.update(structure_fields[relative])
+        json_content.update(structure_fields.get(relative, {}))
+        weights = setup_weights.get(relative)
+        if weights is not None:
+            setups = json_content.get('setups')
+            if not isinstance(setups, list):
+                raise KeyError(f'{relative}: baseline has no setups list to reweight')
+            by_placement = {setup.get('placement'): setup for setup in setups}
+            missing = set(weights) - set(by_placement)
+            if missing:
+                raise KeyError(
+                    f'{relative}: no setup for placement(s) {sorted(missing)}'
+                )
+            for placement, weight in weights.items():
+                by_placement[placement]['weight'] = weight
         return json_content
 
     def patch_structure_set(relative: Path, json_content: ty.Dict) -> ty.Dict:
@@ -122,9 +146,10 @@ def structure(
         _fit_placement(relative, placement)
         return json_content
 
-    targets = list(structure_fields) + list(target_dimension)
+    structure_targets = list(dict.fromkeys([*structure_fields, *setup_weights]))
+    targets = structure_targets + list(target_dimension)
     patchers: ty.Dict[Path, dispatch.Patcher] = {
-        relative: patch_structure for relative in structure_fields
+        relative: patch_structure for relative in structure_targets
     }
     patchers.update({
         relative: patch_structure_set for relative in target_dimension

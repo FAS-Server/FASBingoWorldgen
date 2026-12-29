@@ -10,8 +10,11 @@ so it is pinned there instead of on the structure. `mineshafts`,
 `doc/IMPLEMENTATION.md`.
 
 `ancient_cities`, `buried_treasures`, `pillager_outposts` and `strongholds`
-changed in 22w11a/22w13a, so their baseline is `vanilla/1_19`; the rest still
-matches the 1.18.2 baseline, which is the default here.
+changed in 22w11a/22w13a, and the ruined portal definition moved from
+`configured_structure_feature` with a code-side setup table to
+`structure/ruined_portal.json` with a `setups` list, so those come from the
+`vanilla/1_19` baseline; the rest still matches the 1.18.2 baseline, which is
+the default here.
 """
 
 from pathlib import Path
@@ -59,6 +62,7 @@ DIMENSION_SETS = {
 # 1.19 changed these files, so they come from its own baseline directory.
 TARGETS_FROM_1_19 = [
     STRUCTURE_DIR / 'ancient_city.json',
+    STRUCTURE_DIR / 'ruined_portal.json',
     *(STRUCTURE_SET_DIR / f'{name}.json' for name in (
         'ancient_cities', 'buried_treasures', 'pillager_outposts', 'strongholds',
     )),
@@ -79,6 +83,7 @@ reference_file, process_single, process_multi = worldgen.structure(
     dimension_scales=tuning.DIMENSION_SCALES,
     special_field_overrides=tuning.SPECIAL_FIELD_OVERRIDES,
     structure_field_overrides=tuning.STRUCTURE_FIELD_OVERRIDES,
+    structure_setup_weights=tuning.STRUCTURE_SETUP_WEIGHTS,
     scaled_exclusion_zones=tuning.EXCLUSION_ZONE_SCALED,
     source_overrides=SOURCE_OVERRIDES,
 )

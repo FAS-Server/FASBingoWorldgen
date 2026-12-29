@@ -25,21 +25,21 @@
 
 ### 目标值
 
-主世界的五条气候轴 `xz_scale` 取 `1.8`，即原版 `0.25` 的 `7.2` 倍；下界的两条取 `1.0`，即原版 4 倍。
+主世界的五条气候轴 `xz_scale` 取 `1.0`，即原版 `0.25` 的 `4` 倍；下界的两条同样取 `1.0`，即原版 4 倍。
 
 | 轴 | 主世界 | 下界 |
 | --- | --- | --- |
-| `temperature` | `1.8` | `1.0` |
-| `vegetation` | `1.8` | `1.0` |
-| `continents` | `1.8` | — |
-| `erosion` | `1.8` | — |
-| `ridges` | `1.8` | — |
+| `temperature` | `1.0` | `1.0` |
+| `vegetation` | `1.0` | `1.0` |
+| `continents` | `1.0` | — |
+| `erosion` | `1.0` | — |
+| `ridges` | `1.0` | — |
 
 ### 约束与理由
 
-尺度以原版世界为 `1`。1.13 前的群系大小滑块参数 `1`–`8`、默认 `4`，每加一档频率翻倍；原 bingo 取最小档 `1`，即原版 `1/8`，对应 `xz_scale` `2.0`。本项目取 `7.2` 倍，是在 `1/8` 基准上实测调参得到的取值，略低于该基准。
+尺度以原版世界为 `1`。1.13 前的群系大小滑块参数 `1`–`8`、默认 `4`，每加一档频率翻倍；原 bingo 取最小档 `1`，即原版 `1/8`，对应 `xz_scale` `2.0`。本项目取 `4` 倍，即原版 `1/4`，对应 `xz_scale` `1.0`。
 
-- `firstOctave` 每加一，频率翻倍、线性尺度减半；`xz_scale` 翻倍等价。故 `1/8` 为加三，`1/4` 为加二。旧版只能用 `firstOctave` 表达频率，取不到 `7.2` 倍，按 `1/8` 取。
+- `firstOctave` 每加一，频率翻倍、线性尺度减半；`xz_scale` 翻倍等价。故 `1/8` 为加三，`1/4` 为加二。旧版只能用 `firstOctave` 表达频率，按 `1/4` 取加二，与主世界同尺度。
 - 原 bingo 的 `riverSize` 为 `4`，即滑块默认值，说明河流未调整，河流密度无需另设旋钮。
 - `continents`、`erosion`、`ridges` 必须保持为命名密度函数的引用。这三个函数同时供给群系源与地形，一处取值即同时作用于两侧；内联进 `noise_router` 也能只影响群系，但会让两侧各自取值、靠人工保证相等，任一侧调整都会漂移。
 - `worldgen/noise/*.json` 保持原版：频率只在密度函数层表达，`firstOctave` 与 `amplitudes` 不动。
@@ -112,14 +112,14 @@
 
 当前取 `balanced`。量化粒度 `0.25` 是边界：`1/3` 起即丢失 `river`，因此不作档位。必备群系指海洋、河流、海岸、蘑菇岛与各基础陆地群系。三档的产物结构相同，只是条目集合不同，可整套替换；条目数由量化粒度与目标版本的群系清单共同决定。
 
-旧版的噪声参数用 `firstOctave` 表达频率，取 1.18 噪声文件的基准各减 `3`，即 `8` 倍：
+旧版的噪声参数用 `firstOctave` 表达频率，取 1.18 噪声文件的基准各减 `2`，即 `4` 倍：
 
 | 轴 | 目标 `firstOctave` | 目标 `amplitudes` |
 | --- | --- | --- |
-| `temperature` | `-7` | `[1.5, 0.0, 1.0, 0.0, 0.0, 0.0]` |
-| `humidity` | `-5` | `[1.0, 1.0, 0.0, 0.0, 0.0, 0.0]` |
-| `altitude` | `-6` | `[1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0]` |
-| `weirdness` | `-4` | `[1.0, 2.0, 1.0, 0.0, 0.0]` |
+| `temperature` | `-8` | `[1.5, 0.0, 1.0, 0.0, 0.0, 0.0]` |
+| `humidity` | `-6` | `[1.0, 1.0, 0.0, 0.0, 0.0, 0.0]` |
+| `altitude` | `-7` | `[1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0]` |
+| `weirdness` | `-5` | `[1.0, 2.0, 1.0, 0.0, 0.0]` |
 
 `firstOctave + len(amplitudes) - 1` 必须 `<= 0`。旧实现只为 octave `<= 0` 的层分配噪声对象：1.16.5 静默丢弃正 octave 的层，1.17.1 抛 `Positive octaves are temporarily disabled`。截掉的都是最细的倍频，区域划分不变；列表长度参与归一化系数，幅度因此有小幅偏移。
 
@@ -145,8 +145,8 @@
 
 ### 验收
 
-- `noise_router` 的 `continents`、`erosion`、`ridges` 仍是字符串引用，三个命名密度函数的噪声节点 `xz_scale` 均为 `1.8`；26.3 的节点在 `input` 下。
-- `temperature` 与 `vegetation` 的 `xz_scale` 均为 `1.8`，26.3 起为独立密度函数文件。
+- `noise_router` 的 `continents`、`erosion`、`ridges` 仍是字符串引用，三个命名密度函数的噪声节点 `xz_scale` 均为 `1.0`；26.3 的节点在 `input` 下。
+- `temperature` 与 `vegetation` 的 `xz_scale` 均为 `1.0`，26.3 起为独立密度函数文件。
 - `worldgen/noise/*.json` 的 `firstOctave` 与 `amplitudes` 等于基线。
 - 旧版：`biome_source.type` 为 `minecraft:multi_noise`，四轴噪声的 `firstOctave` 与 `amplitudes` 等于上表，条目数与所选档位一致。
 
@@ -197,7 +197,7 @@ $$y_0 = 128 + 128 \cdot (offset_{const} + offset_{spline})$$
 
 ### factor 邻域平滑
 
-地表以上的密度可化简为 `factor × depth + base_3d_noise`，而 `depth` 每格降 `1/128`，所以噪声把地表抬高的格数约为 `128 × base_3d_noise ÷ factor`。`factor` 由三条气候轴经样条算出，且每 4×4 格（一个 quart）只取一个值；频率提高 7.2 倍后，同一 quart 可与邻格相差数倍，该格被放大成约 4 格宽、高出周围 40～60 格的孤立尖柱。
+地表以上的密度可化简为 `factor × depth + base_3d_noise`，而 `depth` 每格降 `1/128`，所以噪声把地表抬高的格数约为 `128 × base_3d_noise ÷ factor`。`factor` 由三条气候轴经样条算出，且每 4×4 格（一个 quart）只取一个值；频率提高 4 倍后，同一 quart 可与邻格相差数倍，该格被放大成约 4 格宽、高出周围 40～60 格的孤立尖柱。
 
 修复是把 `factor` 的样条值换成周围 quart 的盒式平均：
 
@@ -256,6 +256,13 @@ $$factor_{smoothed} = \frac{1}{(2r+1)^2}\sum_{dx,dz} factor_{spline}(x + 4dx,\ z
 | `pillager_outposts` | `exclusion_zone.chunk_count` 按 `spacing` 系数缩放，`10` → `4` | `10`（1.19 起才有该字段） |
 | `ancient_cities` | `ancient_city` 的 `max_distance_from_center` 改 `96` | `116` |
 
+废弃传送门的标准变体（`ruined_portal`）的 `setups` 权重偏向地表：
+
+| 落点 | 权重 | 原版 |
+| --- | --- | --- |
+| `underground` | `0.2` | `0.5` |
+| `on_land_surface` | `0.8` | `0.5` |
+
 排除项：
 
 | 集合 | 原版 | 原因 |
@@ -270,6 +277,7 @@ $$factor_{smoothed} = \frac{1}{(2r+1)^2}\sum_{dx,dz} factor_{spline}(x + 4dx,\ z
 
 - 结构间距以该版本原版的 `spacing`、`separation` 为基准，不以当前文件里的现值作基准。
 - `ruined_portals` 在原版是单一集合，主世界与下界变体共用 `placement`，维度由各结构定义的群系标签过滤，因此按主世界系数缩放。
+- `ruined_portal` 的 `setups` 是列表，系数与字段覆盖表都表达不了，单独按 `placement` 改 `weight`。地下传送门在 bingo 里几乎用不到，地表传送门的岩浆计入地表岩浆湖。只改这两个落点的 `weight`，其余字段（包括 26.3 改过的 `air_pocket_probability`）保持各版原样。
 - 前哨站的排除区是网格上的距离，原版 `10` 是按 32 格间距定的；不同步缩放的话，间距缩到 12 格后同一半径拒绝的候选比例约为原来七倍，前哨站会被村庄挤掉。因此 `chunk_count` 与 `spacing` 用同一系数缩放，不给终值，改 `DIMENSION_SCALES` 时随之变化；`0` 是不排除，作为下限。只缩放半径，`other_set` 沿用原版。
 - 怪物房的 `50`、`20` 与高度上界 `128` 属测试期参数，实机验证后可能调整；调整只改数值，不改本节其余规则。
 - 旧版的排除项按短名匹配（`mineshaft`、`monument`、`nether_fossil`），在版本补丁里列出；其余集合整表缩放。
@@ -280,6 +288,7 @@ $$factor_{smoothed} = \frac{1}{(2r+1)^2}\sum_{dx,dz} factor_{spline}(x + 4dx,\ z
 - 1.18.2 的前哨站没有 `exclusion_zone`（与村庄的距离检查写死在结构代码里），排除区旋钮从 1.19 起生效；其余版本都以 1.19 的该文件为基线。
 - 埋藏宝藏的落点：1.18.2 在 `configured_structure_feature/buried_treasure.json` 的 `config.probability`，1.20 起在 `structure_set/buried_treasures.json` 的 `placement.frequency`。
 - 怪物房：1.16.5 与 1.17.1 在 `configured_feature/monster_room.json` 的 `decorator.config.count`，旧版无深层变种，1.17.1 的高度上界由 `range` 的 `below_top` 给出；1.18 起拆成 `placed_feature/monster_room.json` 与 `monster_room_deep.json`。
+- 废弃传送门的 setup 权重：1.19 前结构定义在 `configured_structure_feature/ruined_portal.json`，只有 `config.portal_type`，setup 表写在 `RuinedPortalFeature` 里，数据包改不了；1.19 起移到 `structure/ruined_portal.json` 的 `setups` 列表，1.19~26.2 逐字节相同。26.3 snapshot-1（数据格式 `108.0`）把 `on_land_surface` 的 `air_pocket_probability` 从 `0.5` 改成 `0.0`，所以 26.x 用 `26_3_structure` overlay 从 26.3 基线重算该文件。
 
 ### 验收
 
@@ -289,6 +298,7 @@ $$factor_{smoothed} = \frac{1}{(2r+1)^2}\sum_{dx,dz} factor_{spline}(x + 4dx,\ z
 - 排除项逐字段等于原版。
 - 怪物房 `count` 为 `50` 与 `20`，浅层高度上界为 `128`，深层高度范围等于原版。
 - 远古城市 `max_distance_from_center` 为 `96`。
+- `ruined_portal.json` 相对基线的差异只有 `setups` 中 `underground` 与 `on_land_surface` 的 `weight`；1.18.2 及更早不产出该文件。
 
 ## 调整战利品表
 

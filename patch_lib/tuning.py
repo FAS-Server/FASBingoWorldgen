@@ -15,13 +15,13 @@ versions. These tables only say what happens to an entry that is included.
 
 # --- Climate frequency -------------------------------------------------------
 
-# Overworld climate frequency. Vanilla xz_scale is 0.25, so 1.8 is 7.2x.
+# Overworld climate frequency. Vanilla xz_scale is 0.25, so 1.0 is 4x.
 #
 # temperature and vegetation are inlined in noise_router, so they are scaled
 # there. continents, erosion and ridges stay as references to named density
 # functions: the biome source and the terrain both read those files, so one
 # value in each file covers both sides and keeps them coupled.
-XZ_SCALE_OVERWORLD = 1.8
+XZ_SCALE_OVERWORLD = 1.0
 
 # The two climate fields noise_router inlines. The other three stay references
 # and are scaled in their own files, so the biome source keeps reading the same
@@ -54,11 +54,9 @@ LEGACY_CLIMATE_BASE = {
 }
 
 # Octaves added to every axis of LEGACY_CLIMATE_BASE, so this is the only knob
-# for how small the legacy biomes get. One octave doubles the frequency, so 3 is
-# 8x, i.e. 1/8 in the layer-scale sense. It stays at 3 because 7.2x
-# (XZ_SCALE_OVERWORLD) is not a power of two and the old mechanism cannot
-# express it; 3 is the equivalent of an xz_scale of 2.0.
-LEGACY_CLIMATE_OCTAVE_SHIFT = 3
+# for how small the legacy biomes get. One octave doubles the frequency, so 2 is
+# 4x, i.e. 1/4 in the layer-scale sense, matching XZ_SCALE_OVERWORLD 1.0.
+LEGACY_CLIMATE_OCTAVE_SHIFT = 2
 
 # Tier of the projected biome table the legacy source reads. The old source
 # scans the list linearly for every biome sample, so the tier bounds the
@@ -159,6 +157,10 @@ DIMENSION_SCALES = {
 SPECIAL_FIELD_OVERRIDES = {
     'buried_treasures': {'frequency': 0.03},
     'strongholds': {'distance': 10, 'spread': 6},
+    # 2026-12-30 trial: scaled in the pack to 15/4; pinning 10/3 raises the
+    # candidate grid density 2.25x ((15/10)^2). The set serves both the
+    # overworld and the nether, so the nether portals densify by the same factor.
+    'ruined_portals': {'spacing': 10, 'separation': 3},
 }
 
 # Same table for the sets a version leaves out of its dimension lists. Uncomment
@@ -193,6 +195,18 @@ STRUCTURE_FIELD_OVERRIDES = {
     'ancient_city': {'max_distance_from_center': 96},
 }
 
+# Setup weights of a structure definition's `setups` list, keyed by structure
+# name then by `placement`. The standard ruined portal shifts its weight toward
+# the surface: `underground` 0.5 -> 0.2, `on_land_surface` 0.5 -> 0.8.
+# Underground portals are rarely used in bingo, and the surface ones keep the
+# lava in the surface lake count. The `setups` list only exists from 1.19 on;
+# older versions keep the setup table in code, so the pack cannot reweight it.
+STRUCTURE_SETUP_WEIGHTS = {
+    'ruined_portal': {'underground': 0.2, 'on_land_surface': 0.8},
+}
+
+# --- Placed features ---------------------------------------------------------
+
 # --- Placed features ---------------------------------------------------------
 
 # `count` is how many times a chunk attempts the placement; vanilla 10 shallow,
@@ -209,7 +223,19 @@ PLACED_FEATURE_RULES = {
 # is 200 for a surface lake and 9 for an underground one. Which placed features
 # receive these values stays in the version patch, because older versions are
 # not part of the trial.
-LAKE_LAVA_SURFACE_CHANCE = 100
+#
+# 2026-12-27: surface chance 100 -> 25 (4x the density of the earlier trial
+# value) to bring the nether-entry cost down; re-measured after the change.
+# 2026-12-28 trial: surface chance 25 -> 100 back to the earlier trial value,
+# with the vanilla ruined portal templates (the 6 template overrides are
+# parked), to isolate the lake chance from the template replacement.
+# 2026-12-28 second trial: chance 100 -> 50 (with the vanilla templates and
+# the standard ruined_portal setup weights shifted to the surface, 0.2/0.8).
+# 2026-12-29 third trial: chance 50 -> 22 (vanilla templates, setups 0.2/0.8);
+# the fitted lake model puts the 16->15 score threshold (940 lakes) near here.
+# 2026-12-30 playtest: chance 22 was too dense and uneven (lakes clustered on
+# flat ground; terrain limits them a lot), so back to 50.
+LAKE_LAVA_SURFACE_CHANCE = 50
 LAKE_LAVA_UNDERGROUND_CHANCE = 9
 
 # --- Carvers -----------------------------------------------------------------

@@ -50,7 +50,9 @@ DIMENSION_SETS = {
 
 # `buried_treasures` also carries a `frequency` in the 1.20+ layout, which this
 # version does not have, so only the stronghold override applies. 1.18.2 has no
-# ancient city, so there is no structure field override either.
+# ancient city, so there is no structure field override either. Its ruined
+# portal keeps the setup table in code (`configured_structure_feature` only
+# carries `portal_type`), so there is no setup weight table either.
 SPECIAL_FIELD_OVERRIDES = {
     'strongholds': tuning.SPECIAL_FIELD_OVERRIDES['strongholds'],
 }
@@ -68,4 +70,5 @@ reference_file, process_single, process_multi = worldgen.structure(
     dimension_scales=tuning.DIMENSION_SCALES,
     special_field_overrides=SPECIAL_FIELD_OVERRIDES,
     structure_field_overrides={},
+    structure_setup_weights={},
 )

@@ -22,7 +22,7 @@ Build every pack with `python build.py`; the zips are written to `build/`.
 
 ### Biomes
 
-- Overworld biomes are about 1/7 of their vanilla width. On 1.16.5 and 1.17.1 they are about 1/8.
+- Overworld biomes are about 1/4 of their vanilla width.
 - Nether biomes are about 1/4 of their vanilla width.
 
 ### Terrain

@@ -83,9 +83,14 @@ SOURCE_OVERRIDES = {
     for target in (STRUCTURE_SET_DIR / f'{name}.json' for name in names)
 }
 
-# The ancient city definition changed in 1.19 as well.
+# The ancient city definition changed in 1.19 as well, and the ruined portal
+# definition moved there from `configured_structure_feature` with its setups
+# now in data; both come from the 1.19 baseline.
 SOURCE_OVERRIDES[STRUCTURE_DIR / 'ancient_city.json'] = (
     Path('vanilla/1_19') / worldgen.source_name(STRUCTURE_DIR / 'ancient_city.json')
+)
+SOURCE_OVERRIDES[STRUCTURE_DIR / 'ruined_portal.json'] = (
+    Path('vanilla/1_19') / worldgen.source_name(STRUCTURE_DIR / 'ruined_portal.json')
 )
 
 # The implementation is shared with the other 26.x versions; `tuning` holds the
@@ -98,6 +103,7 @@ reference_file, process_single, process_multi = worldgen.structure(
     dimension_scales=tuning.DIMENSION_SCALES,
     special_field_overrides=tuning.SPECIAL_FIELD_OVERRIDES,
     structure_field_overrides=tuning.STRUCTURE_FIELD_OVERRIDES,
+    structure_setup_weights=tuning.STRUCTURE_SETUP_WEIGHTS,
     scaled_exclusion_zones=tuning.EXCLUSION_ZONE_SCALED,
     source_overrides=SOURCE_OVERRIDES,
 )

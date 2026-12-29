@@ -37,6 +37,11 @@ OVERLAYS = [
         'min_format': [119, 0],
         'max_format': [121, 0],
     },
+    {
+        'directory': '26_3_structure',    # 26.3 snapshot-1 ~ 26.3
+        'min_format': [108, 0],
+        'max_format': [121, 0],
+    },
 ]
 
 # The description lives in common/pack.mcmeta.
