@@ -1,6 +1,6 @@
 # FASBingoWorldgen
 
-World generation datapack for Bingo game.
+World generation datapack for Bingo game. The corresponding tier list configuration is stored in [FAS-Server/FASBingoTierList](https://github.com/FAS-Server/FASBingoTierList).
 
 ## Supported Versions
 
@@ -16,7 +16,7 @@ World generation datapack for Bingo game.
 
 Each pack is a zip named after the pack name in its row, followed by the datapack release version. Put the zip in the world's `datapacks/` folder.
 
-Build every pack with `python build.py`; the zips are written to `build/`.
+Build every pack with `python build.py`. The zips are written to `build/`.
 
 ## Changes to Vanilla Worldgen
 
