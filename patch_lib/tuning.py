@@ -218,11 +218,11 @@ PLACED_FEATURE_RULES = {
     'monster_room_deep': {'count': 20},
 }
 
-# Lava lake density for the 26.x trial, as the `rarity_filter` chance: one
-# placement attempt per `chance` chunks, so a smaller number is denser. Vanilla
-# is 200 for a surface lake and 9 for an underground one. Which placed features
-# receive these values stays in the version patch, because older versions are
-# not part of the trial.
+# Lava lake density, as the `rarity_filter` chance: one placement attempt per
+# `chance` chunks, so a smaller number is denser. Vanilla is 200 for a surface
+# lake and 9 for an underground one. Both are `placed_feature` files from 1.18.2
+# on. 1.16.5 and 1.17.1 keep one decorated `lake_lava` feature that has no
+# surface/underground split, so the tuning does not reach them.
 #
 # 2026-12-27: surface chance 100 -> 25 (4x the density of the earlier trial
 # value) to bring the nether-entry cost down; re-measured after the change.
@@ -237,6 +237,12 @@ PLACED_FEATURE_RULES = {
 # flat ground; terrain limits them a lot), so back to 50.
 LAKE_LAVA_SURFACE_CHANCE = 50
 LAKE_LAVA_UNDERGROUND_CHANCE = 9
+
+# The two lava lake placed features and the field each retunes.
+LAVA_LAKE_RULES = {
+    'lake_lava_surface': {'chance': LAKE_LAVA_SURFACE_CHANCE},
+    'lake_lava_underground': {'chance': LAKE_LAVA_UNDERGROUND_CHANCE},
+}
 
 # --- Carvers -----------------------------------------------------------------
 

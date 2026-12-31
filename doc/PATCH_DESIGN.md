@@ -23,19 +23,20 @@
 
 | 问题 | 原版 | 旋钮 | 状态 |
 | --- | --- | --- | --- |
-| 地表岩浆湖密度 | `rarity_filter.chance` `200` | `LAKE_LAVA_SURFACE_CHANCE` | 26.x 试点 |
-| 地下岩浆湖密度 | `rarity_filter.chance` `9` | `LAKE_LAVA_UNDERGROUND_CHANCE` | 26.x 试点 |
+| 地表岩浆湖密度 | `rarity_filter.chance` `200` | `LAKE_LAVA_SURFACE_CHANCE` | 1.18.2 起 |
+| 地下岩浆湖密度 | `rarity_filter.chance` `9` | `LAKE_LAVA_UNDERGROUND_CHANCE` | 1.18.2 起 |
 | 洞穴与峡谷入口 | `cave` 的 `probability` `0.15`、`canyon` 的 `probability` `0.01` | `CARVER_PROBABILITY` | 接口已留，取原版 |
 | 含水层 | `aquifers_enabled` `true`（26.1 与 26.2）；26.3 起为 `aquifers` 配置对象 | 无 | 待评估 |
 | 下界岩浆暴露 | `spring_lava` 的 `count` `20` | 无 | 待评估 |
 
 洞穴入口与含水层都落在 [DESIGN.md](DESIGN.md) 的「不改项」内：前者属于洞穴生成，后者属于地下危险。采纳任一候选落点前，先修订该节的职责边界，再进入实施。
 
-### 岩浆湖试点
+### 岩浆湖
 
 - 落点：`data/minecraft/worldgen/placed_feature/lake_lava_surface.json` 与 `lake_lava_underground.json`。
-- 基线：`common/vanilla/26_1/`。26.1 把空气判定写成 `matching_block_tag`，该文件的 placement 形态与 1.18.2 副本不同，因此不能沿用怪物房的 1.18.2 基线。
-- 覆盖范围：两个文件从 26.1 到 26.3 内容相同，主包即可覆盖全部 26.x，不需要 overlay。
+- 基线：`common/vanilla/1_18_2/` 覆盖 1.18.2 至 1.21.11，地表岩浆湖到 26.3 仍是同一份，解析后与 1.18.2 相同；`lake_lava_underground` 从 26.1 起改用 `common/vanilla/26_1/`，因为 26.1 把空气判定写成 `matching_block_tag`，placement 形态与之前的 `matching_blocks` 不同。
+- 覆盖范围：1.18.2 至 1.21.11 与 26.1 至 26.3。26.x 中两个文件在 26.1 至 26.3 内容相同，主包即可覆盖全部 26.x，不需要 overlay。
+- 1.16.5 与 1.17.1 不适用：没有 `placed_feature` 目录，`configured_feature/lake_lava.json` 是单个 decorated 特征，地表与地下共用一份放置，无法分开调整。
 - 只改 `rarity_filter.chance`，其余 placement 条目保持原版。
 - `lake_lava_underground` 的 `surface_relative_threshold_filter` 仍把候选位置限制在地表以下 5 格以外，试点不放开这个下界。
 - 两个文件只作用于主世界群系，下界不受影响。
@@ -44,7 +45,8 @@
 
 ### 验收
 
-- 产物中的两个文件相对 26.1 基线只有 `rarity_filter.chance` 一个字段不同。
+- 每个版本的产物中两个文件相对该版本基线只有 `rarity_filter.chance` 一个字段不同。
+- 1.18.2 至 1.21.11 与 26.1 至 26.3 的产物都包含这两个文件。
 - 主包产物对 26.1 至 26.3 均生效；26.2 与 26.3 的 overlay 不含这两个文件。
 - 除既有的怪物房两个文件外，产物不包含其他 `placed_feature` 文件。
 - 未登记的规则键在构建时报错，不静默忽略。

@@ -58,6 +58,12 @@ All vanilla structures except:
 - Ocean monuments
 - Nether fossils
 
+### Lava Lakes
+
+- Surface lava lakes are 4× as dense: one attempt per 50 chunks instead of 200.
+- Underground lava lakes generate as in vanilla.
+- 1.18.2 and later only.
+
 ## Changes to Vanilla Loot
 
 - Piglin bartering trades ender pearls as in 1.16.1: weight 20 instead of 10, and 4-8 pearls instead of 2-4. Every other trade stays as the version ships it.
@@ -81,6 +87,10 @@ This is a limit of the version, not of the pack: before 1.19 a dimension carries
 - Eroded and non-eroded variants merge into one biome, so for example wooded badlands or shattered savanna do not appear.
 - Cave biomes can only occupy a point where their surface biome would be.
 - Mountains keep their vanilla height on those versions.
+
+### 1.16.5 / 1.17.1: no lava lake change
+
+Those versions have a single lava lake feature covering both the surface and the underground, so the surface density cannot be raised on its own.
 
 ## Credits
 
